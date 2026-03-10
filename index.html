@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Form Informasi Antar Shift</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eaf4ff;
+margin:0;
+padding:10px;
+}
+
+.container{
+background:white;
+padding:18px;
+border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.08);
+max-width:850px;
+margin:auto;
+}
+
+h2{
+text-align:center;
+margin-bottom:10px;
+color:#1b4f8a;
+}
+
+h3{
+font-size:15px;
+margin-top:22px;
+border-bottom:2px solid #c9ddf5;
+padding-bottom:4px;
+color:#1b4f8a;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:8px;
+}
+
+td,th{
+border:1.5px solid #8fa9c4;
+padding:7px;
+font-size:13px;
+text-align:center;
+}
+
+th{
+background:#d6e9ff;
+color:#1b4f8a;
+}
+
+input,select,textarea{
+width:100%;
+border:none;
+font-size:13px;
+padding:5px;
+background:#f8fbff;
+}
+
+textarea{
+height:70px;
+}
+
+.total{
+background:#ffe8a3;
+color:#8a5a00;
+font-weight:bold;
+}
+
+button{
+width:100%;
+padding:11px;
+margin-top:10px;
+font-size:15px;
+border:none;
+border-radius:7px;
+background:#2f80ed;
+color:white;
+font-weight:bold;
+}
+
+button:hover{
+background:#1f6fd6;
+}
+
+#signature-pad{
+border:2px solid #8fa9c4;
+width:100%;
+height:160px;
+border-radius:8px;
+background:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="formArea">
+
+<h2>FORM INFORMASI ANTAR SHIFT</h2>
+
+<table>
+<tr>
+<td>Tanggal</td>
+<td><input type="date"></td>
+
+<td>Shift</td>
+<td>
+<select>
+<option>Red</option>
+<option>White</option>
+</select>
+</td>
+</tr>
+</table>
+
+
+<h3>Absensi</h3>
+
+<table>
+
+<tr>
+<th>Status</th>
+<th>Nama</th>
+</tr>
+
+<tr><td>Sakit</td><td><input></td></tr>
+<tr><td>Cuti</td><td><input></td></tr>
+<tr><td>Training</td><td><input></td></tr>
+<tr><td>Dinas Luar</td><td><input></td></tr>
+<tr><td>Event</td><td><input></td></tr>
+
+</table>
+
+
+<h3>Total Produksi</h3>
+
+<table>
+
+<tr>
+<th>1TR</th>
+<th>2TR</th>
+<th>Camshaft</th>
+<th>Crankshaft</th>
+<th>Total</th>
+</tr>
+
+<tr>
+
+<td><input type="number" class="prod" onkeyup="sum('prod','totalProd')"></td>
+<td><input type="number" class="prod" onkeyup="sum('prod','totalProd')"></td>
+<td><input type="number" class="prod" onkeyup="sum('prod','totalProd')"></td>
+<td><input type="number" class="prod" onkeyup="sum('prod','totalProd')"></td>
+
+<td class="total"><span id="totalProd">0</span></td>
+
+</tr>
+
+</table>
+
+
+<h3>Kedatangan Scrap</h3>
+
+<table>
+
+<tr>
+<th>HJ</th>
+<th>AMS</th>
+<th>H-OH</th>
+<th>H-IH</th>
+<th>Stamp</th>
+<th>Cut</th>
+<th>SPH</th>
+<th>Total</th>
+</tr>
+
+<tr>
+
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+<td><input type="number" class="scrap" onkeyup="sum('scrap','totalScrap')"></td>
+
+<td class="total"><span id="totalScrap">0</span></td>
+
+</tr>
+
+</table>
+
+
+<h3>Produksi Ingot</h3>
+
+<table>
+
+<tr>
+<th>Tipe</th>
+<th>Stock Awal</th>
+<th>Produksi</th>
+<th>Pemakaian</th>
+<th>Stock Akhir</th>
+</tr>
+
+<tr>
+
+<td>FC</td>
+
+<td><input type="number" id="fc_awal" onkeyup="hitungFC()"></td>
+
+<td><input type="number" id="fc_prod" onkeyup="hitungFC()"></td>
+
+<td><input type="number" id="fc_pakai" onkeyup="hitungFC()"></td>
+
+<td class="total"><span id="fc_akhir">0</span></td>
+
+</tr>
+
+<tr>
+
+<td>FCD</td>
+
+<td><input type="number" id="fcd_awal" onkeyup="hitungFCD()"></td>
+
+<td><input type="number" id="fcd_prod" onkeyup="hitungFCD()"></td>
+
+<td><input type="number" id="fcd_pakai" onkeyup="hitungFCD()"></td>
+
+<td class="total"><span id="fcd_akhir">0</span></td>
+
+</tr>
+
+</table>
+
+
+<h3>Henkaten</h3>
+
+<table>
+
+<tr>
+<th>Kategori</th>
+<th>Detail</th>
+</tr>
+
+<tr><td>Man</td><td><input></td></tr>
+<tr><td>Methode</td><td><input></td></tr>
+<tr><td>Machine</td><td><input></td></tr>
+<tr><td>Material</td><td><input></td></tr>
+
+</table>
+
+
+<h3>Detail Problem</h3>
+
+<textarea></textarea>
+
+
+<h3>Line Stop (Menit)</h3>
+
+<table>
+
+<tr>
+<th>Waiting Pouring</th>
+<th>Waiting Moulding</th>
+<th>Waiting Core</th>
+<th>Others</th>
+<th>Total</th>
+</tr>
+
+<tr>
+
+<td><input type="number" class="stop" onkeyup="sum('stop','totalStop')"></td>
+<td><input type="number" class="stop" onkeyup="sum('stop','totalStop')"></td>
+<td><input type="number" class="stop" onkeyup="sum('stop','totalStop')"></td>
+<td><input type="number" class="stop" onkeyup="sum('stop','totalStop')"></td>
+
+<td class="total"><span id="totalStop">0</span></td>
+
+</tr>
+
+</table>
+
+
+<h3>Mengetahui</h3>
+
+<table>
+
+<tr>
+<td>Group Leader</td>
+<td><input></td>
+</tr>
+
+<tr>
+<td colspan="2">
+<canvas id="signature-pad"></canvas>
+</td>
+</tr>
+
+</table>
+
+<button onclick="clearSign()">Clear Tanda Tangan</button>
+
+</div>
+
+
+<button onclick="exportPDF()">Export PDF</button>
+<button onclick="exportJPG()">Export JPEG</button>
+
+
+<script>
+
+function sum(cls,id){
+
+let total=0
+
+document.querySelectorAll("."+cls).forEach(x=>{
+total+=Number(x.value)||0
+})
+
+document.getElementById(id).innerText=total
+
+}
+
+function hitungFC(){
+let awal=Number(fc_awal.value)||0
+let prod=Number(fc_prod.value)||0
+let pakai=Number(fc_pakai.value)||0
+fc_akhir.innerText=awal+prod-pakai
+}
+
+function hitungFCD(){
+let awal=Number(fcd_awal.value)||0
+let prod=Number(fcd_prod.value)||0
+let pakai=Number(fcd_pakai.value)||0
+fcd_akhir.innerText=awal+prod-pakai
+}
+
+const canvas=document.getElementById("signature-pad")
+const ctx=canvas.getContext("2d")
+
+let draw=false
+
+canvas.addEventListener("mousedown",()=>draw=true)
+canvas.addEventListener("mouseup",()=>{draw=false;ctx.beginPath()})
+canvas.addEventListener("mousemove",drawSign)
+
+canvas.addEventListener("touchstart",()=>draw=true)
+canvas.addEventListener("touchend",()=>{draw=false;ctx.beginPath()})
+canvas.addEventListener("touchmove",drawSign)
+
+function drawSign(e){
+
+if(!draw)return
+
+e.preventDefault()
+
+let rect=canvas.getBoundingClientRect()
+
+let x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left
+let y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top
+
+ctx.lineWidth=2
+ctx.lineCap="round"
+
+ctx.lineTo(x,y)
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(x,y)
+
+}
+
+function clearSign(){
+ctx.clearRect(0,0,canvas.width,canvas.height)
+}
+
+function exportPDF(){
+
+html2canvas(document.querySelector("#formArea")).then(canvas=>{
+
+const img=canvas.toDataURL("image/png")
+
+const {jsPDF}=window.jspdf
+
+const pdf=new jsPDF("p","mm","a4")
+
+pdf.addImage(img,'PNG',10,10,190,0)
+
+pdf.save("laporan_shift.pdf")
+
+})
+
+}
+
+function exportJPG(){
+
+html2canvas(document.querySelector("#formArea")).then(canvas=>{
+
+let link=document.createElement("a")
+
+link.download="laporan_shift.jpg"
+link.href=canvas.toDataURL()
+
+link.click()
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
